@@ -1,0 +1,48 @@
+{
+  "port": 4317,
+  "ai": {
+    "provider": "xai",
+    "model": ""
+  },
+  "browser": "chrome",
+  "allowProdVibe": false,
+  "limits": {
+    "maxSteps": 40,
+    "maxTokens": 300000,
+    "maxMinutes": 15
+  },
+  "perf": {
+    "maxVus": 50,
+    "maxDurationSec": 300,
+    "allowProdLoad": false
+  },
+  "db": {
+    "readOnly": true,
+    "maxRows": 100,
+    "timeoutMs": 15000,
+    "connections": {}
+  },
+  "drivers": {
+    "playwright":   { "enabled": true },
+    "selenium":     { "enabled": false },
+    "devtools":     { "enabled": false },
+    "appium":       { "enabled": true },
+    "mobilewright": { "enabled": false },
+    "jmeter":       { "enabled": true },
+    "k6":           { "enabled": true },
+    "dbhub":        { "enabled": true },
+    "db_readonly":  { "enabled": false },
+    "bruno":        { "enabled": false },
+    "maestro":      { "enabled": false },
+    "schemathesis": { "enabled": false },
+    "nuclei":       { "enabled": false }
+  },
+  "apps": [
+    { "name": "Demo shop (safe practice app)", "url": "http://127.0.0.1:4317/demo/", "env": "dev", "extraOrigins": [], "secrets": ["DEMO_USER", "DEMO_PASS"] }
+  ],
+  "dangerWords": [
+    "pay", "pay now", "payment", "place order", "buy", "buy now", "confirm order", "submit order",
+    "sell", "redeem", "withdraw", "transfer", "invest now", "start sip", "delete", "close account", "deactivate"
+  ],
+  "secrets": []
+}

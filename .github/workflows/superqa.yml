@@ -1,0 +1,50 @@
+name: SuperQA Low-Mode PR Check (Advisory)
+
+on:
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Staging/preview URL to test'
+        required: true
+      mode:
+        description: 'Bug Hunter mode (low | high | max)'
+        required: false
+        default: 'low'
+
+jobs:
+  superqa-hunt:
+    runs-on: ubuntu-latest
+    continue-on-error: true # advisory by default; set false once stable
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install SuperQA dependencies
+        working-directory: app
+        run: npm ci
+      - name: Run unit & policy checks
+        working-directory: app
+        run: npm run verify
+      - name: Run Bug Hunter (CLI)
+        working-directory: app
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          TARGET_URL: ${{ inputs.target_url || vars.SUPERQA_STAGING_URL }}
+          HUNT_MODE: ${{ inputs.mode || 'low' }}
+        run: |
+          if [ -n "$TARGET_URL" ] && [ -n "$XAI_API_KEY" ]; then
+            npm run hunt -- --url "$TARGET_URL" --mode "$HUNT_MODE" --env staging --headless
+          else
+            echo "Skipping live hunt (set SUPERQA_STAGING_URL and XAI_API_KEY secret to enable)."
+          fi
+      - name: Upload SuperQA evidence & reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: superqa-runs
+          path: app/runs/
+          if-no-files-found: ignore

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperQA · Vibe test</title>
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><span class="logo-mark">✓</span> SuperQA</div>
+  <div class="nav-group">Test</div>
+  <a class="nav active" href="#">Vibe test</a>
+  <a class="nav" href="#history">Past runs</a>
+  <span class="nav off">Test cases <em>soon</em></span>
+  <div class="nav-group">Automate</div>
+  <span class="nav off">Regression <em>soon</em></span>
+  <span class="nav off">Schedules <em>soon</em></span>
+  <div class="nav-group">Specialist</div>
+  <span class="nav off">Performance <em>soon</em></span>
+  <span class="nav off">Database <em>soon</em></span>
+  <div class="side-foot">
+    <div class="muted small">AI</div>
+    <div id="ai-status"><div class="ai-status"><span class="dot grey"></span> Checking…</div></div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="page-head">
+    <div>
+      <h1>Vibe test</h1>
+      <p class="muted">Say what to check in plain English. SuperQA tests the app in a real browser and shows you every step.</p>
+    </div>
+  </header>
+
+  <div id="key-warning" class="banner warn hidden"></div>
+
+  <div class="grid">
+    <!-- SET UP -->
+    <section class="card" id="setup">
+      <h2>Test</h2>
+      <label for="goal">What should I test?</label>
+      <textarea id="goal" rows="4" placeholder="e.g. Sign in with client id AB123, pass: Abc@123 and MPIN 1234, then check the holdings page loads"></textarea>
+      <div class="chips" id="chips"></div>
+
+      <label for="app">Which app?</label>
+      <select id="app"></select>
+      <input id="url" type="url" placeholder="https://staging.your-app.com" autocomplete="off" spellcheck="false">
+
+      <div class="logins-head">
+        <span class="field-label">Logins <span class="label-note">hidden from the AI</span></span>
+        <button id="add-login" class="link" type="button">+ Add login</button>
+      </div>
+      <div id="login-rows"></div>
+      <datalist id="login-kinds">
+        <option value="Password"></option><option value="MPIN"></option><option value="OTP"></option><option value="T-PIN"></option><option value="User ID"></option>
+      </datalist>
+      <p id="goal-note" class="hint note hidden"></p>
+      <p id="logins-empty" class="hint">Write them in the goal (“pass: Abc@123”, “mpin 1234”) or add them here. The AI never sees them.</p>
+      <label class="check-row hidden" id="remember-row"><input id="remember" type="checkbox"> Remember on this PC for this app</label>
+      <p id="saved-logins" class="hint hidden"></p>
+
+      <details id="more" class="more">
+        <summary><span class="more-title">Options</span><span id="more-sum" class="more-sum"></span></summary>
+        <div class="two">
+          <div>
+            <label for="env">Environment</label>
+            <select id="env">
+              <option value="dev">Dev</option>
+              <option value="staging">Staging</option>
+              <option value="prod">Production</option>
+            </select>
+          </div>
+          <div>
+            <label for="device">Screen</label>
+            <select id="device">
+              <option value="desktop">Desktop</option>
+              <option value="mobile">Mobile phone</option>
+            </select>
+          </div>
+        </div>
+        <label for="brain">Run with</label>
+        <select id="brain"></select>
+        <label class="switch">
+          <input id="headed" type="checkbox" checked>
+          <span class="track"><span class="knob"></span></span>
+          Show the browser while testing (watch live)
+        </label>
+      </details>
+      <div id="prod-note" class="banner danger hidden">Production: read-only checks. SuperQA will never click pay, order, transfer or delete buttons here.</div>
+      <p id="brain-hint" class="hint"></p>
+
+      <button id="start" class="btn primary block">Start test</button>
+      <p id="start-error" class="error-text"></p>
+    </section>
+
+    <!-- LIVE -->
+    <section class="card" id="live">
+      <div class="card-head">
+        <h2>Live</h2>
+        <span id="live-status" class="status"><span class="dot grey"></span> Not started</span>
+        <span class="spacer"></span>
+        <button id="takeover" class="btn" disabled>Take over</button>
+        <button id="stop" class="btn danger-outline" disabled>Stop</button>
+      </div>
+
+      <div id="pending" class="pending hidden">
+        <div id="pending-q" class="pending-q"></div>
+        <div id="pending-approve" class="row-actions hidden">
+          <button id="allow" class="btn">Allow this once</button>
+          <button id="block" class="btn danger-outline">Block it</button>
+        </div>
+        <div id="pending-ask" class="row-actions hidden">
+          <input id="answer" type="text" placeholder="Type your answer">
+          <button id="send-answer" class="btn">Send answer</button>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-bar"><span class="dots"><i></i><i></i><i></i></span><span id="frame-url" class="frame-url">No page yet</span></div>
+        <div class="frame-body">
+          <img id="frame-img" alt="Latest screenshot of the browser" class="hidden">
+          <div id="frame-empty" class="frame-empty">The browser view appears here when a test starts.</div>
+        </div>
+      </div>
+
+      <ol id="steps" class="steps"></ol>
+    </section>
+  </div>
+
+  <!-- RESULTS -->
+  <section class="card hidden" id="results">
+    <div class="card-head">
+      <h2>Results</h2>
+      <span id="res-pill" class="pill"></span>
+      <span class="spacer"></span>
+      <button id="edit-test" class="btn" type="button" title="Change what to test, then start again">Edit test</button>
+      <button id="run-again" class="btn primary" type="button" title="Run the same test again">Run again</button>
+    </div>
+    <p class="counts"><span id="res-counts"></span> · <a id="res-report" class="link" target="_blank" rel="noopener">Full report</a></p>
+    <p id="res-summary"></p>
+    <p id="res-note" class="muted small"></p>
+
+    <h3>What was checked</h3>
+    <ul id="res-checks" class="checks"></ul>
+
+    <div id="cases-block">
+      <h3>Suggested test cases <span class="muted small">All kept. Remove any you don't want, then save them to your test case library.</span></h3>
+      <ul id="res-cases" class="cases"></ul>
+      <div class="row-actions">
+        <button id="save-cases" class="btn green-outline">Save test cases</button>
+        <span id="save-msg" class="muted small"></span>
+      </div>
+    </div>
+    <p id="res-usage" class="muted small"></p>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="card" id="history">
+    <h2>Past runs</h2>
+    <ul id="runs" class="runs"></ul>
+  </section>
+</main>
+
+<script src="/ui/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "superqa": {
+      "command": "node",
+      "args": ["./app/src/mcp-server.js"]
+    }
+  }
+}

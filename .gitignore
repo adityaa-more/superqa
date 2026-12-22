@@ -1,0 +1,9 @@
+*.tgz
+.env
+logins.json
+logins.json.tmp
+node_modules/
+runs/
+tests/.auth/
+.locator-cache.json
+.pw-tools-cache.json

@@ -1,0 +1,10 @@
+{
+  "name": "superqa",
+  "displayName": "SuperQA",
+  "description": "Guarded AI vibe-testing in a real browser with safety stops, secret masking, and evidence capture.",
+  "suggestedPrompts": [
+    "start SuperQA",
+    "Use SuperQA to test http://127.0.0.1:4317/demo/ and check the cart total",
+    "Check login error handling on the demo shop with SuperQA"
+  ]
+}

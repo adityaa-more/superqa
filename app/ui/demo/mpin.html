@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo MPIN</title>
+<!-- Practice page for PIN boxes, like many trading and banking apps:
+     4 boxes that take one digit each. Boxes 2-4 start disabled; each one is switched on and
+     focused a moment after the digit before it is typed. Typing the whole PIN at once loses digits.
+     Practice MPIN: 2580 (give it to SuperQA under Logins as MPIN, or write "mpin 2580" in the goal).
+     5 wrong tries lock the page until it is reloaded. -->
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9fafb;color:#111827;margin:0}
+  main{max-width:380px;margin:60px auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:28px;text-align:center}
+  h1{font-size:22px;margin:0 0 6px} p{color:#4b5563;font-size:14px;margin:0 0 20px}
+  .boxes{display:flex;gap:12px;justify-content:center}
+  .boxes input{width:48px;height:56px;text-align:center;font-size:24px;border:1px solid #d1d5db;border-radius:8px}
+  .boxes input:disabled{background:#f3f4f6}
+  .err{color:#b91c1c;font-size:14px;min-height:20px;margin-top:16px}
+  .ok{color:#047857;font-weight:600;font-size:18px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main id="pin-view">
+  <h1>Enter MPIN</h1>
+  <p>Enter your 4-digit MPIN to continue.</p>
+  <div class="boxes" role="group" aria-label="MPIN">
+    <input aria-label="MPIN digit 1" inputmode="numeric" maxlength="1" autocomplete="off" data-testid="mpin-1">
+    <input aria-label="MPIN digit 2" inputmode="numeric" maxlength="1" autocomplete="off" data-testid="mpin-2" disabled>
+    <input aria-label="MPIN digit 3" inputmode="numeric" maxlength="1" autocomplete="off" data-testid="mpin-3" disabled>
+    <input aria-label="MPIN digit 4" inputmode="numeric" maxlength="1" autocomplete="off" data-testid="mpin-4" disabled>
+  </div>
+  <div id="pin-error" class="err" role="alert"></div>
+</main>
+<main id="home-view" class="hidden">
+  <h1 class="ok">Welcome back!</h1>
+  <p>MPIN verified. You are signed in.</p>
+</main>
+<script>
+  const PIN = '2580';
+  const boxes = [...document.querySelectorAll('.boxes input')];
+  let tries = 0;
+
+  function reset() {
+    boxes.forEach((b, i) => { b.value = ''; b.disabled = i > 0; });
+    boxes[0].focus();
+  }
+
+  boxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/\D/g, '').slice(0, 1); // one digit per box, like the real apps
+      if (!box.value) return;
+      document.getElementById('pin-error').textContent = '';
+      const next = boxes[i + 1];
+      if (next) {
+        // The next box is switched on a moment later (the real apps wait for a re-render).
+        setTimeout(() => { next.disabled = false; next.focus(); }, 150);
+      } else {
+        setTimeout(check, 200);
+      }
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && i > 0) {
+        box.disabled = true;
+        boxes[i - 1].value = '';
+        boxes[i - 1].focus();
+      }
+    });
+  });
+
+  function check() {
+    const pin = boxes.map((b) => b.value).join('');
+    if (pin.length < 4) return;
+    if (pin === PIN) {
+      document.getElementById('pin-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      return;
+    }
+    tries++;
+    const err = document.getElementById('pin-error');
+    if (tries >= 5) {
+      err.textContent = 'Too many wrong attempts. MPIN is locked.';
+      boxes.forEach((b) => { b.value = ''; b.disabled = true; });
+      return;
+    }
+    err.textContent = `Invalid pin attempt (${tries}/5)`;
+    reset();
+  }
+
+  boxes[0].focus();
+</script>
+</body>
+</html>

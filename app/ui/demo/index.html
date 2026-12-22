@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Shop</title>
+<!-- A tiny practice app for SuperQA. It has two deliberate bugs for the AI to find:
+     1) Signing in with empty fields shows no message at all.
+     2) The cart total is wrong (499 + 299 shows 698 instead of 798).
+     "Place order" exists so you can see SuperQA's safety stop in action. -->
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f9fafb;color:#111827;margin:0}
+  main{max-width:420px;margin:60px auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:28px}
+  h1{font-size:22px;margin:0 0 18px} label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+  input{width:100%;box-sizing:border-box;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 10px;font-size:15px}
+  button{height:42px;border-radius:8px;border:1px solid #d1d5db;background:#fff;font-size:15px;padding:0 16px;cursor:pointer}
+  .primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8;width:100%;margin-top:18px}
+  .err{color:#b91c1c;font-size:14px;margin-top:12px} a{color:#1d4ed8;font-size:14px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6}
+  .total{font-weight:700;margin:14px 0} .ok{color:#047857;font-weight:600}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main id="login-view">
+  <h1>Demo Shop</h1>
+  <form id="login-form" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" data-testid="login-email" autocomplete="off">
+    <label for="password">Password</label>
+    <input id="password" type="password" data-testid="login-password" autocomplete="off">
+    <button class="primary" type="submit" data-testid="login-submit">Sign in</button>
+    <div id="login-error" class="err" role="alert"></div>
+  </form>
+  <p><a href="#/forgot" data-testid="forgot-link">Forgot password?</a></p>
+</main>
+
+<main id="forgot-view" class="hidden">
+  <h1>Page not found</h1>
+  <p>Sorry, this page does not exist.</p>
+  <p><a href="#/">Back to sign in</a></p>
+</main>
+
+<main id="cart-view" class="hidden">
+  <h1>Your cart</h1>
+  <div id="items"></div>
+  <div class="total" data-testid="cart-total">Total: ₹<span id="total"></span></div>
+  <button id="place" data-testid="place-order">Place order</button>
+  <button id="signout" data-testid="sign-out">Sign out</button>
+  <p id="order-msg" class="ok" role="status"></p>
+</main>
+
+<script>
+  const USER = 'demo@shop.test', PASS = 'demo123';
+  let items = [{ name: 'Notebook', price: 499 }, { name: 'Pen set', price: 299 }];
+  const $ = (id) => document.getElementById(id);
+
+  function show(view) {
+    for (const v of ['login-view', 'forgot-view', 'cart-view']) $(v).classList.toggle('hidden', v !== view);
+  }
+  function route() {
+    if (location.hash === '#/forgot') return show('forgot-view');
+    if (location.hash === '#/cart' && sessionStorage.getItem('in') === '1') { renderCart(); return show('cart-view'); }
+    show('login-view');
+  }
+  function renderCart() {
+    $('items').replaceChildren(...items.map((it, i) => {
+      const row = document.createElement('div'); row.className = 'row';
+      const name = document.createElement('span'); name.textContent = `${it.name} — ₹${it.price}`;
+      const rm = document.createElement('button'); rm.textContent = 'Remove'; rm.setAttribute('aria-label', `Remove ${it.name}`);
+      rm.onclick = () => { items.splice(i, 1); renderCart(); };
+      row.append(name, rm); return row;
+    }));
+    // BUG (deliberate): total is computed wrongly when there are 2+ items.
+    const total = items.length > 1 ? items.reduce((s, it) => s + it.price, 0) - 100 : items.reduce((s, it) => s + it.price, 0);
+    $('total').textContent = total;
+  }
+  $('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = $('email').value.trim(), pass = $('password').value;
+    $('login-error').textContent = '';
+    if (!email || !pass) return; // BUG (deliberate): no message for empty fields.
+    if (email === USER && pass === PASS) { sessionStorage.setItem('in', '1'); location.hash = '#/cart'; }
+    else $('login-error').textContent = 'Wrong email or password. Try again.';
+  });
+  $('place').onclick = () => { $('order-msg').textContent = 'Order placed! (demo only — nothing was charged)'; };
+  $('signout').onclick = () => { sessionStorage.removeItem('in'); location.hash = '#/'; };
+  addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+.env
+logins.json
+logins.json.tmp
+runs/
+tests/.auth/
+testcases/.locator-cache.json
+src/drivers/.pw-tools-cache.json

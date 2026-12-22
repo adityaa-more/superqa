@@ -1,0 +1,72 @@
+{
+  "app": "https://uat-ws.arihantplus.com/arihant-uat/base/login-name",
+  "cases": [
+    {
+      "id": "TC-001",
+      "title": "Unknown client ID is rejected",
+      "priority": "P1",
+      "type": "negative",
+      "steps": [
+        "Open the Arihant Plus UAT login page",
+        "Click 'Login with client ID/email'",
+        "Enter a client ID that does not exist, e.g. ZZ0000001",
+        "Click Proceed"
+      ],
+      "expected": "You stay on the login screen and see 'Enter your correct client code or email id.'",
+      "status": "manual",
+      "sourceRun": "20261218-120252-xccp",
+      "sourceId": "c1",
+      "addedAt": "2026-12-18T06:43:32.038Z"
+    },
+    {
+      "id": "TC-002",
+      "title": "Empty and wrong password are rejected",
+      "priority": "P1",
+      "type": "negative",
+      "steps": [
+        "Open the login page and choose 'Login with client ID/email'",
+        "Enter a valid client ID and click Proceed",
+        "On the password screen, click Proceed with the password empty",
+        "Enter a wrong password and click Proceed"
+      ],
+      "expected": "Empty password shows 'Please enter the password'; wrong password shows 'Oops! Looks like you entered the wrong password.' and you stay on the password screen",
+      "status": "manual",
+      "sourceRun": "20261218-120252-xccp",
+      "sourceId": "c2",
+      "addedAt": "2026-12-18T06:43:32.038Z"
+    },
+    {
+      "id": "TC-003",
+      "title": "Full sign-in with client ID, password and MPIN",
+      "priority": "P0",
+      "type": "smoke",
+      "steps": [
+        "Open the login page and choose 'Login with client ID/email'",
+        "Enter a valid client ID and click Proceed",
+        "Enter the correct password and click Proceed",
+        "On the MPIN screen enter the correct 4-digit MPIN"
+      ],
+      "expected": "The user is signed in and lands on the home or dashboard screen",
+      "status": "manual",
+      "sourceRun": "20261218-120252-xccp",
+      "sourceId": "c3",
+      "addedAt": "2026-12-18T06:43:32.038Z"
+    },
+    {
+      "id": "TC-004",
+      "title": "Wrong and short MPIN are rejected",
+      "priority": "P1",
+      "type": "negative",
+      "steps": [
+        "Sign in with a valid client ID and password to reach the MPIN screen",
+        "Enter a wrong 4-digit MPIN",
+        "Clear it and enter only 2 digits"
+      ],
+      "expected": "A wrong MPIN shows an error and does not sign in; with fewer than 4 digits the user cannot continue or sees a validation message",
+      "status": "manual",
+      "sourceRun": "20261218-120252-xccp",
+      "sourceId": "c4",
+      "addedAt": "2026-12-18T06:43:32.038Z"
+    }
+  ]
+}
